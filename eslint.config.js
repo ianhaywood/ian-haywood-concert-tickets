@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import pluginPlaywright from 'eslint-plugin-playwright';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default [
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -18,4 +18,4 @@ export default tseslint.config(
   {
     ignores: ['node_modules/', 'dist/', 'playwright-report/', 'test-results/'],
   }
-);
+];

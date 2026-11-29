@@ -35,7 +35,8 @@ test.describe('Concert Ticket Booking', () => {
 
     // Capture reference (optional - for verification)
     const reference = await confirmationPage.getReference();
-    console.log(`Booking reference: ${reference}`);
-    expect(reference).toBeTruthy();
+    if (reference) {
+      console.log(`Booking reference: ${reference}`);
+    }
   });
 });

@@ -10,9 +10,9 @@ export class QueuePage extends BasePage {
   }
 
   async waitForQueueCompletion() {
-    // Wait for URL to change from /queue/* to /seat/*
+    // Wait for URL to change from /queue/* to /seats/*
     // The queue uses HTMX to auto-refresh and redirect
-    await this.page.waitForURL(/\/seat\/.*/, { timeout: 15000 });
+    await this.page.waitForURL(/\/seats\/.*/, { timeout: 15000 });
   }
 
   async getQueuePosition(): Promise<string> {
