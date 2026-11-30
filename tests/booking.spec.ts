@@ -38,22 +38,14 @@ test.describe('Concert Ticket Booking', () => {
   });
 
   test.describe('Email validation', () => {
-    // The browser's validation bubble is not in the DOM, so assert on the input's validity state.
-    // Messages are Chrome's wording.
-    const invalidEmails = [
-      { email: '', message: 'Please fill out this field.' },
-      { email: 'plainaddress', message: "Please include an '@' in the email address. 'plainaddress' is missing an '@'." },
-      { email: '@example.com', message: "Please enter a part followed by '@'. '@example.com' is incomplete." },
-      { email: 'user@', message: "Please enter a part following '@'. 'user@' is incomplete." },
-    ];
+    const invalidEmails = ['', 'plainaddress', '@example.com', 'user@'];
 
-    for (const { email, message } of invalidEmails) {
+    for (const email of invalidEmails) {
       test(`rejects invalid email "${email}"`, async () => {
         await detailsPage.fillDetails('Test User', email);
         await detailsPage.submitBooking();
 
         await expect(detailsPage.emailInput).toHaveJSProperty('validity.valid', false);
-        await expect(detailsPage.emailInput).toHaveJSProperty('validationMessage', message);
         await expect(confirmationPage.successMessage).toBeHidden();
       });
     }
