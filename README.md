@@ -21,7 +21,7 @@ npx playwright install
 
 ## Running the Tests
 
-Run all tests:
+Run all tests in Chromium, Firefox, and WebKit:
 
 ```bash
 npm test
@@ -38,7 +38,7 @@ npm run test:ui
 The test automates a complete end-to-end booking journey:
 
 1. **Concert Selection** - Navigates to the home page and selects the first available concert
-2. **Queue Handling** - Waits for the queue to complete (dynamic queue position)
+2. **Queue Handling** - Waits for the queue heading to appear and disappear as the queue completes
 3. **Seat Selection** - Dynamically finds and selects the first available seat
 4. **Details Entry** - Fills in required user details (name and email)
 5. **Confirmation** - Verifies the booking confirmation and captures the reference
@@ -50,13 +50,13 @@ The test automates a complete end-to-end booking journey:
 The app uses a randomized queue system where users start at a random position and count down. The queue page uses HTMX for auto-refresh.
 
 **Implementation:**
-- Uses `page.waitForURL()` to detect when the queue automatically redirects to the seat page
-- Does NOT use hardcoded timeouts or `waitForTimeout()`
-- The queue typically completes within ~10 seconds
-- Timeout is set to 15 seconds to account for variability
+- Waits for the queue heading to become visible, confirming the queue page loaded
+- Then waits for the heading to become hidden, indicating the queue has completed
+- Does NOT use hardcoded timeouts or `waitForTimeout()`; the waits use Playwright's configured timeout
 
 ```typescript
-await page.waitForURL(/\/seat\/.*/, { timeout: 15000 });
+await this.queueHeading.waitFor({ state: 'visible' });
+await this.queueHeading.waitFor({ state: 'hidden' });
 ```
 
 ### Seat Selection
@@ -102,16 +102,16 @@ concert-tickets-e2e/
 ## Assumptions
 
 - At least one seat will be available when the seat map loads
-- The queue will complete within the configured timeout (15 seconds)
+- The queue is expected to complete within the configured test timeout (30 seconds)
 - Network connectivity is stable
 - The app is available at https://tickets.bob-productions.dev
 
 ## Known Limitations
 
-- Only tests the happy path - no error scenarios are covered (e.g., invalid email, no seats available)
+- Covers the successful booking journey and invalid email submissions, but not other error scenarios (e.g., no seats available)
 - Only tests one concert (the first in the list) - could be parameterized to test all concerts
 - Phone field is optional and not filled in during the test
-- Test is not parameterized for different browsers (Chromium only)
+- Browser coverage includes Chromium, Firefox, and WebKit
 
 ## AI Usage
 
