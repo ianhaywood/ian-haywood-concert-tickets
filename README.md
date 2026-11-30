@@ -41,7 +41,7 @@ The test automates a complete end-to-end booking journey:
 2. **Queue Handling** - Waits for the queue heading to appear and disappear as the queue completes
 3. **Seat Selection** - Dynamically finds and selects the first available seat
 4. **Details Entry** - Fills in required user details (name and email)
-5. **Confirmation** - Verifies the booking confirmation and captures the reference
+5. **Confirmation** - Verifies the confirmed seat matches the selected seat and captures the booking reference
 
 ## Queue and Seat Handling
 
@@ -50,6 +50,7 @@ The test automates a complete end-to-end booking journey:
 The app uses a randomized queue system where users start at a random position and count down. The queue page uses HTMX for auto-refresh.
 
 **Implementation:**
+
 - Waits for the queue heading to become visible, confirming the queue page loaded
 - Then waits for the heading to become hidden, indicating the queue has completed
 - Does NOT use hardcoded timeouts or `waitForTimeout()`; the waits use Playwright's configured timeout
@@ -64,10 +65,12 @@ await this.queueHeading.waitFor({ state: 'hidden' });
 The seat map randomly assigns which seats are available on each page load. Seats are represented as radio buttons.
 
 **Implementation:**
+
 - Retrieves all seat radio buttons using `page.locator('input[type="radio"]').all()`
 - Iterates through seats to find the first one where `locator.isEnabled()` returns true
 - Does NOT hard-code specific seat IDs or positions
 - Automatically selects the first available seat
+- Captures the selected value from `output[name="picked"]` for comparison with the confirmation page
 
 ```typescript
 const allSeats = await this.seatRadios.all();
@@ -75,7 +78,11 @@ for (const seat of allSeats) {
   const isEnabled = await seat.isEnabled();
   if (isEnabled) {
     await seat.check();
-    return;
+    const pickedSeat = (await this.pickedSeat.textContent())?.trim();
+    if (!pickedSeat) {
+      throw new Error('Selected seat was not reported by the seat picker');
+    }
+    return pickedSeat;
   }
 }
 ```
@@ -126,12 +133,14 @@ This project was developed with assistance from AI tools:
 ### AI Suggestions Accepted/Rejected
 
 **Accepted:**
+
 - Using `page.waitForURL()` for queue completion instead of `waitForTimeout()`
 - Using `isEnabled()` to dynamically find available seats
 - Page Object Model structure for maintainability
 - TypeScript for type safety
 
 **Rejected/Modified:**
+
 - Initial suggestion to use `waitForTimeout()` for the queue - replaced with `waitForURL()` for more reliable, condition-based waiting
 - Suggestion to hard-code seat IDs - replaced with dynamic discovery using `isEnabled()`
 - Suggestion to use CSS selectors - replaced with Playwright's `getByRole()` and `getByLabel()` for more robust locators
@@ -139,6 +148,7 @@ This project was developed with assistance from AI tools:
 ### Code Written Manually
 
 The following were written manually without AI assistance:
+
 - Overall project structure and file organization
 - Page object class design and method signatures
 - Test flow orchestration

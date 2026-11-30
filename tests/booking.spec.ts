@@ -8,6 +8,7 @@ import { ConfirmationPage } from '../pages/ConfirmationPage';
 test.describe('Concert Ticket Booking', () => {
   let detailsPage: DetailsPage;
   let confirmationPage: ConfirmationPage;
+  let pickedSeat: string;
 
   // Shared journey: home page -> concert -> queue -> seat -> details form
   test.beforeEach(async ({ page }) => {
@@ -18,7 +19,7 @@ test.describe('Concert Ticket Booking', () => {
     await new QueuePage(page).waitForQueueCompletion();
 
     const seatSelectionPage = new SeatSelectionPage(page);
-    await seatSelectionPage.selectFirstAvailableSeat();
+    pickedSeat = await seatSelectionPage.selectFirstAvailableSeat();
     await seatSelectionPage.clickContinue();
 
     detailsPage = new DetailsPage(page);
@@ -31,6 +32,7 @@ test.describe('Concert Ticket Booking', () => {
     await detailsPage.submitBooking();
 
     await expect(confirmationPage.successMessage).toBeVisible();
+    await expect(confirmationPage.seatValue).toHaveText(pickedSeat);
     await expect(confirmationPage.referenceValue).toHaveText(/^[0-9A-F]{8}$/);
     const reference = (await confirmationPage.referenceValue.innerText()).trim();
 
