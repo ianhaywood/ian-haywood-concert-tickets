@@ -4,6 +4,7 @@ import { BasePage } from './BasePage';
 export class ConfirmationPage extends BasePage {
   readonly successMessage: Locator;
   public referenceValue: Locator;
+  readonly seatValue: Locator;
 
   constructor(protected page: Page) {
     super(page);
@@ -13,6 +14,9 @@ export class ConfirmationPage extends BasePage {
       .locator('.stat')
       .filter({ has: page.getByText('Reference', { exact: true }) })
       .locator('.stat-value');
+    this.seatValue = page
+      .locator('.stat')
+      .filter({ has: page.getByText('Seat', { exact: true }) })
+      .locator('.stat-value');
   }
-
 }

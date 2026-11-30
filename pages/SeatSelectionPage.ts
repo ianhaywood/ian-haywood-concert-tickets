@@ -4,6 +4,7 @@ import { BasePage } from './BasePage';
 export class SeatSelectionPage extends BasePage {
   readonly arena: Locator;
   readonly seatRadios: Locator;
+  readonly pickedSeat: Locator;
   readonly continueButton: Locator;
 
   constructor(page: Page) {
@@ -11,10 +12,11 @@ export class SeatSelectionPage extends BasePage {
     this.arena = page.locator('div.arena');
     // Seat radio buttons - need to find available (enabled) ones
     this.seatRadios = page.locator('input[type="radio"]');
+    this.pickedSeat = page.locator('output[name="picked"]');
     this.continueButton = page.getByRole('button', { name: 'Continue' });
   }
 
-  async selectFirstAvailableSeat() {
+  async selectFirstAvailableSeat(): Promise<string> {
     // Seats render with the arena; .all() below does not auto-wait
     await this.arena.waitFor({ state: 'visible' });
 
@@ -26,7 +28,11 @@ export class SeatSelectionPage extends BasePage {
       const isEnabled = await seat.isEnabled();
       if (isEnabled) {
         await seat.check();
-        return;
+        const pickedSeat = (await this.pickedSeat.textContent())?.trim();
+        if (!pickedSeat) {
+          throw new Error('Selected seat was not reported by the seat picker');
+        }
+        return pickedSeat;
       }
     }
 
