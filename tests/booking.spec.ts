@@ -27,8 +27,8 @@ test.describe('Concert Ticket Booking', () => {
   });
 
   test('Complete concert ticket booking journey', async ({}, testInfo) => {
-    const testEmail = `test-${Date.now()}@example.com`;
-    await detailsPage.fillDetails('Test User', testEmail);
+    const testEmail = `ian@example.com`;
+    await detailsPage.fillDetails('Ian Haywood', testEmail);
     await detailsPage.submitBooking();
 
     await expect(confirmationPage.successMessage).toBeVisible();
@@ -44,7 +44,7 @@ test.describe('Concert Ticket Booking', () => {
 
     for (const email of invalidEmails) {
       test(`rejects invalid email "${email}"`, async () => {
-        await detailsPage.fillDetails('Test User', email);
+        await detailsPage.fillDetails('Ian Haywood', email);
         await detailsPage.submitBooking();
 
         await expect(detailsPage.emailInput).toHaveJSProperty('validity.valid', false);

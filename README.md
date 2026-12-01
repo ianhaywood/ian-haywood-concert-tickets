@@ -13,7 +13,7 @@ Playwright E2E tests for the Bob Tickets concert booking application (https://ti
 Clone the repository and install dependencies:
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/ianhaywood/ian-haywood-concert-tickets.git
 cd concert-tickets-e2e
 npm install
 npx playwright install
@@ -90,7 +90,7 @@ for (const seat of allSeats) {
 ## Project Structure
 
 ```
-concert-tickets-e2e/
+ian-haywood-concert-tickets/
 ├── pages/              # Page Object Model
 │   ├── BasePage.ts
 │   ├── ConcertListPage.ts
