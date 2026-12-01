@@ -2,12 +2,10 @@ import { Page, Locator } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 export class QueuePage extends BasePage {
-  readonly queuePosition: Locator;
   readonly queueHeading: Locator;
 
   constructor(page: Page) {
     super(page);
-    this.queuePosition = page.locator('.stat-value[aria-live="polite"]');
     this.queueHeading = page.getByRole('heading', { name: "You're in the queue" });
   }
 
