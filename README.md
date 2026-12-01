@@ -14,7 +14,7 @@ Clone the repository and install dependencies:
 
 ```bash
 git clone https://github.com/ianhaywood/ian-haywood-concert-tickets.git
-cd ian-haywood-concert-tickets
+cd concert-tickets-e2e
 npm install
 npx playwright install
 ```
